@@ -12,8 +12,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -38,16 +40,24 @@ class SettingsRepositoryImpl(
             // Для periodic ключ - REFRESH_PERIOD_KEY
             // Для delayed ключ - FIRST_LAUNCH_DELAY_KEY
             // После записи данных обновите _state
+            dataStore.edit { preferences ->
+                preferences[REFRESH_PERIOD_KEY] = periodic
+                preferences[FIRST_LAUNCH_DELAY_KEY] = delayed
+            }
+            _state.value = SettingContainer(periodic, delayed)
         }
     }
 
-
     override suspend fun readSetting() {
-        withContext(dispatcher){
-            // Реализуйте функционал чтения данных  из dataStore.
+        withContext(dispatcher) {
+            // Реализуйте функционал чтения данных из dataStore.
             // Для periodic ключ - REFRESH_PERIOD_KEY, значение по умолчанию SettingContainer.DEFAULT_REFRESH_PERIOD
             // Для delayed ключ - FIRST_LAUNCH_DELAY_KEY, значение по умолчанию SettingContainer.FIST_LAUNCH_DELAY
             // После чтения данных обновите _state
+            val preferences = dataStore.data.first() // предполагается чтение один раз
+            val periodic = preferences[REFRESH_PERIOD_KEY] ?: SettingContainer.DEFAULT_REFRESH_PERIOD
+            val delayed = preferences[FIRST_LAUNCH_DELAY_KEY] ?: SettingContainer.FIST_LAUNCH_DELAY
+            _state.value = SettingContainer(periodic, delayed)
         }
     }
 }
