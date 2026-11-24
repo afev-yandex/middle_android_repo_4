@@ -41,6 +41,8 @@ class WorkManagerServiceImp(
     private fun createConstraints(): Constraints {
         // Реализуйте метод, возвращающий Constraints
         // В условиях укажите необходимость наличия интернет соединения.
+        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+        return constraints.build()
     }
 
     private fun createRequest(repeat: Long, delayed: Long): PeriodicWorkRequest {
