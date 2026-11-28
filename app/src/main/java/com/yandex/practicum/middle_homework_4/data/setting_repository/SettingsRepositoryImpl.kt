@@ -1,6 +1,7 @@
 package com.yandex.practicum.middle_homework_4.data.setting_repository
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 class SettingsRepositoryImpl(
     private val dataStore: DataStore<Preferences>,
@@ -54,10 +56,15 @@ class SettingsRepositoryImpl(
             // Для periodic ключ - REFRESH_PERIOD_KEY, значение по умолчанию SettingContainer.DEFAULT_REFRESH_PERIOD
             // Для delayed ключ - FIRST_LAUNCH_DELAY_KEY, значение по умолчанию SettingContainer.FIST_LAUNCH_DELAY
             // После чтения данных обновите _state
-            val preferences = dataStore.data.first() // предполагается чтение один раз
-            val periodic = preferences[REFRESH_PERIOD_KEY] ?: SettingContainer.DEFAULT_REFRESH_PERIOD
-            val delayed = preferences[FIRST_LAUNCH_DELAY_KEY] ?: SettingContainer.FIST_LAUNCH_DELAY
-            _state.value = SettingContainer(periodic, delayed)
+            try {
+                val preferences = dataStore.data.first() // предполагается чтение один раз
+                val periodic = preferences[REFRESH_PERIOD_KEY] ?: SettingContainer.DEFAULT_REFRESH_PERIOD
+                val delayed = preferences[FIRST_LAUNCH_DELAY_KEY] ?: SettingContainer.FIST_LAUNCH_DELAY
+                _state.value = SettingContainer(periodic, delayed)
+            } catch (e: IOException) {
+                Log.e("SettingsRepositoryImpl", "Failed to read settings from DataStore", e)
+                _state.value = SettingContainer.initial
+            }
         }
     }
 }
