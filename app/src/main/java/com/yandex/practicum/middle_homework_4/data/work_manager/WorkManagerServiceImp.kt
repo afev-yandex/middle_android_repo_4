@@ -52,7 +52,7 @@ class WorkManagerServiceImp(
         // Отсрочка запуска задачи в (секундах) = delayed.
         // Не забудьте в билдере указать constraints.
         val request = PeriodicWorkRequestBuilder<RefreshWorker>(repeatInterval = repeat, repeatIntervalTimeUnit = TimeUnit.MINUTES)
-            .setInitialDelay(delayed, timeUnit = TimeUnit.SECONDS)
+            .setInitialDelay(duration = delayed, timeUnit = TimeUnit.SECONDS)
             .setConstraints(networkConstraints)
             .build()
         return request
