@@ -29,7 +29,7 @@ class WorkManagerServiceImp(
 
     init {
         scope.launch {
-            settingsRepository.state.collect{ setting ->
+            settingsRepository.state.collect { setting ->
                 period = setting.periodic
                 delayed = setting.delayed
                 Log.i(TAG, "DataStoreService get data : period = $period | delayed $delayed")
@@ -41,6 +41,8 @@ class WorkManagerServiceImp(
     private fun createConstraints(): Constraints {
         // Реализуйте метод, возвращающий Constraints
         // В условиях укажите необходимость наличия интернет соединения.
+        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
+        return constraints.build()
     }
 
     private fun createRequest(repeat: Long, delayed: Long): PeriodicWorkRequest {
@@ -49,6 +51,11 @@ class WorkManagerServiceImp(
         // Интервал запуска задачи (в минутах)  = repeat.
         // Отсрочка запуска задачи в (секундах) = delayed.
         // Не забудьте в билдере указать constraints.
+        val request = PeriodicWorkRequestBuilder<RefreshWorker>(repeatInterval = repeat, repeatIntervalTimeUnit = TimeUnit.MINUTES)
+            .setInitialDelay(duration = delayed, timeUnit = TimeUnit.SECONDS)
+            .setConstraints(networkConstraints)
+            .build()
+        return request
     }
 
     override fun launchRefreshWork() {
